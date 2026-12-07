@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Choose Dashboard — Super Admin</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <style>
+      .dash-grid {
+        display: grid;
+        gap: 14px;
+        margin-top: 20px;
+      }
+      .dash-grid a {
+        display: block;
+        padding: 18px 20px;
+        border: 1.5px solid var(--line);
+        border-radius: 14px;
+        text-decoration: none;
+        font-weight: 600;
+        color: var(--ink);
+        background: var(--field);
+      }
+      .dash-grid a:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+      .dash-grid span {
+        display: block;
+        font-weight: 400;
+        font-size: 0.85rem;
+        color: var(--muted);
+        margin-top: 4px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="dashboard">
+      <h1>Welcome, <%= user.fullname %></h1>
+      <p>
+        Super Admin — you have access to all three interfaces. Switch at any
+        time without logging out.
+      </p>
+      <div class="dash-grid">
+        <a href="/switch/student"
+          >1. Student Dashboard<span
+            >Report &amp; track campus problems</span
+          ></a
+        >
+        <a href="/switch/admin"
+          >2. Admin Dashboard<span
+            >Manage staff, assign &amp; oversee complaints</span
+          ></a
+        >
+        <a href="/switch/maintenance"
+          >3. Maintenance Staff Dashboard<span
+            >Work on assigned complaints</span
+          ></a
+        >
+        <a href="/super/outbox"
+          >Email Outbox<span
+            >View all password-reset / staff emails sent</span
+          ></a
+        >
+      </div>
+      <a class="logout" href="/logout">Logout</a>
+    </div>
+  </body>
+</html>

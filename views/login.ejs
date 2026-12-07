@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login — Campus Waste &amp; Damage Management</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="container">
+    <h1>Login</h1>
+    <p class="tagline">Campus Waste &amp; Damage Management System</p>
+
+    <form action="/login" method="POST">
+      <input type="email" name="email" placeholder="Enter your email" required>
+      <input type="password" name="password" placeholder="Enter your password" required>
+      <button type="submit">Login</button>
+    </form>
+
+    <% if (message) { %><p class="error"><%= message %></p><% } %>
+    <% if (msg) { %><p class="success"><%= msg %></p><% } %>
+
+    <p>New student? <a href="/signup">Create a student account</a></p>
+    <p>Admin or Maintenance staff? <a href="/forgot-password">Forgot password</a></p>
+    <p><a href="/logout">Exit</a></p>
+  </div>
+</body>
+</html>

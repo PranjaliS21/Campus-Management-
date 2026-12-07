@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Dashboard</title>
+  <link rel="stylesheet" href="/styles.css">
+  <style>
+    .list { margin-top:20px; display:grid; gap:12px; }
+    .card { border:1.5px solid var(--line); border-radius:14px; padding:14px 16px; background:var(--field); }
+    .card h3 { margin:0 0 6px; font-size:1.05rem; }
+    .card p { margin:4px 0; color:var(--muted); font-size:.9rem; }
+    .badge { display:inline-block; padding:2px 10px; border-radius:999px; font-size:.75rem; font-weight:600; }
+    .badge.pending { background:#fdeccf; color:#8a5a00; }
+    .badge.assigned { background:#dcebfd; color:#1d4f91; }
+    .badge.resolved { background:#d8f0dd; color:#186a3b; }
+    .note { font-size:.85rem; color:var(--muted); margin-top:10px; }
+    .success { margin-top:12px; padding:10px 14px; background:#d8f0dd; border-radius:10px; font-size:.875rem; color:#186a3b; display:none; }
+    .bar { display:flex; gap:10px; margin-top:14px; flex-wrap:wrap; }
+    .bar a { flex:1; text-align:center; padding:12px; border:1.5px solid var(--line); border-radius:12px; text-decoration:none; font-weight:600; }
+  </style>
+</head>
+<body>
+  <div class="dashboard" style="max-width:640px">
+    <h1>Hello, <%= user.fullname %></h1>
+    <p>Student Dashboard — report campus waste or damage problems and track whether they are resolved.</p>
+
+    <form id="report">
+      <h3 style="margin:0 0 10px">Report a problem</h3>
+      <input type="text" name="title" placeholder="Short title (e.g. overflowing bin near canteen)" required>
+      <input type="text" name="location" placeholder="Location (block / room)">
+      <select name="category" required>
+        <option value="Waste">Waste</option>
+        <option value="Damage">Damage</option>
+        <option value="Sanitation">Sanitation</option>
+        <option value="Other">Other</option>
+      </select>
+      <textarea name="description" placeholder="Describe the problem" rows="3" required
+        style="width:100%;padding:12px 16px;border:1.5px solid transparent;border-radius:12px;font:inherit;background:var(--field)"></textarea>
+      <button type="submit">Submit Report</button>
+    </form>
+    <div id="ok" class="success">Report submitted. You can track its status below.</div>
+
+    <h3 style="margin:24px 0 4px">My complaints (only yours are shown)</h3>
+    <div class="list" id="list">
+      <% if (complaints.length === 0) { %><p class="note">No complaints yet.</p><% } %>
+      <% complaints.forEach(c => { %>
+        <div class="card">
+          <h3><%= c.title %> <span class="badge <%= c.status %>"><%= c.status %></span></h3>
+          <p><%= c.description %></p>
+          <p>Category: <%= c.category %> &nbsp;|&nbsp; Location: <%= c.location || "-" %>
+            <% if (c.assignedByName) { %> &nbsp;|&nbsp; Assigned to: <%= c.assignedByName %><% } %></p>
+          <% if (c.status === 'resolved') { %>
+            <p><strong>Resolved <%= new Date(c.resolvedAt).toLocaleString() %></strong>
+              <%= c.resolutionNote ? '— ' + c.resolutionNote : '' %></p>
+            <p>You can verify this resolution and reopen the report if the problem persists.</p>
+          <% } %>
+        </div>
+      <% }); %>
+    </div>
+
+    <div class="bar">
+      <% if (user.role === 'super') { %><a href="/choose">Switch Interface</a><% } %>
+      <a href="/logout">Logout</a>
+    </div>
+  </div>
+
+<script>
+document.getElementById('report').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const f = e.target;
+  const body = {
+    title: f.title.value, description: f.description.value,
+    category: f.category.value, location: f.location.value,
+  };
+  const r = await fetch('/student/complaints', { method:'POST',
+    headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) });
+  if (r.ok) { document.getElementById('ok').style.display='block'; f.reset(); setTimeout(()=>location.reload(), 700); }
+  else alert((await r.json()).error || 'Failed to submit');
+});
+</script>
+</body>
+</html>

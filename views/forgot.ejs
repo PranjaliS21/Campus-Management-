@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Forgot Password</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="container">
+    <h1>Forgot Password</h1>
+    <p class="tagline">Admin &amp; Maintenance Staff password reset. Enter your registered email — the reset link is sent only to your own address. Your current password is never emailed.</p>
+
+    <form action="/forgot-password" method="POST">
+      <input type="email" name="email" placeholder="Your registered email" required>
+      <button type="submit">Send reset link</button>
+    </form>
+
+    <% if (sent) { %><p class="success"><%= sent %></p><% } %>
+    <% if (message) { %><p class="error"><%= message %></p><% } %>
+
+    <p><a href="/login">Back to login</a></p>
+  </div>
+</body>
+</html>

@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Email Outbox — Super Admin</title>
+  <link rel="stylesheet" href="/styles.css">
+  <style>
+    .card { border:1.5px solid var(--line); border-radius:14px; padding:14px 16px; background:var(--field); margin-bottom:12px; }
+    .card pre { white-space:pre-wrap; font:inherit; color:var(--muted); margin:6px 0 0; }
+    .card h3 { margin:0 0 4px; font-size:.95rem; }
+  </style>
+</head>
+<body>
+  <div class="dashboard" style="max-width:640px">
+    <h1>Email Outbox</h1>
+    <p>Every password-reset, staff-welcome and notification email, addressed to each recipient's own registered email. (Configure SMTP_HOST/SMTP_USER/SMTP_PASS to send real mail.)</p>
+    <% outbox.forEach(m => { %>
+      <div class="card">
+        <h3>To: <%= m.to %> — <%= m.subject %> <small style="color:var(--muted)"><%= new Date(m.at).toLocaleString() %></small></h3>
+        <pre><%= m.text %></pre>
+      </div>
+    <% }); %>
+    <% if (outbox.length === 0) { %><p>No emails sent yet.</p><% } %>
+    <a class="logout" href="/choose">Back</a>
+  </div>
+</body>
+</html>

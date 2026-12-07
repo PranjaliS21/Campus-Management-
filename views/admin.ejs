@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard</title>
+  <link rel="stylesheet" href="/styles.css">
+  <style>
+    .list { margin-top:16px; display:grid; gap:12px; }
+    .card { border:1.5px solid var(--line); border-radius:14px; padding:14px 16px; background:var(--field); }
+    .card h3 { margin:0 0 6px; font-size:1.02rem; }
+    .card p { margin:4px 0; color:var(--muted); font-size:.88rem; }
+    .badge { display:inline-block; padding:2px 10px; border-radius:999px; font-size:.72rem; font-weight:600; }
+    .badge.pending{background:#fdeccf;color:#8a5a00}.badge.assigned{background:#dcebfd;color:#1d4f91}
+    .badge.resolved{background:#d8f0dd;color:#186a3b}
+    .row { display:flex; gap:8px; margin-top:8px; flex-wrap:wrap; align-items:center; }
+    .row select, .row button { width:auto; height:40px; margin-top:0; padding:0 12px; }
+    .row button { flex:none; }
+    .msg { margin-top:10px; font-size:.85rem; color:#186a3b; display:none; }
+    .toggle { background:transparent; border:1.5px solid var(--line); color:var(--ink); }
+  </style>
+</head>
+<body>
+  <div class="dashboard" style="max-width:680px">
+    <h1>Admin Dashboard</h1>
+    <p>Signed in as <strong><%= user.fullname %></strong> — authorized administrator.</p>
+
+    <h3 style="margin:20px 0 4px">Create Maintenance Staff account</h3>
+    <form id="staffForm">
+      <input type="text" name="fullname" placeholder="Staff full name" required>
+      <input type="email" name="email" placeholder="Institutional email" required>
+      <input type="text" name="department" placeholder="Department (e.g. Electrical)">
+      <input type="text" name="specialization" placeholder="Specialization (e.g. plumbing, waste collection)">
+      <input type="password" name="password" placeholder="Initial password (min 6 chars)" required>
+      <button type="submit">Create Staff Account</button>
+    </form>
+    <div id="staffMsg" class="msg"></div>
+
+    <h3 style="margin:22px 0 4px">Maintenance staff</h3>
+    <div class="list">
+      <% staff.forEach(s => { %>
+        <div class="card">
+          <h3><%= s.fullname %> <span class="badge <%= s.active ? 'resolved' : 'pending' %>"><%= s.active ? 'active' : 'deactivated' %></span></h3>
+          <p><%= s.email %> — <%= s.department || '-' %> / <%= s.specialization || '-' %></p>
+          <% if (user.role === 'admin' || user.role === 'super') { %>
+          <div class="row">
+            <button class="toggle" data-id="<%= s.id %>"><%= s.active ? 'Deactivate' : 'Activate' %></button>
+          </div>
+          <% } %>
+        </div>
+      <% }); %>
+      <% if (staff.length === 0) { %><p class="card" style="color:var(--muted)">No staff accounts yet.</p><% } %>
+    </div>
+
+    <h3 style="margin:22px 0 4px">All complaints — assign work</h3>
+    <div class="list">
+      <% complaints.forEach(c => { %>
+        <div class="card">
+          <h3><%= c.title %> <span class="badge <%= c.status %>"><%= c.status %></span></h3>
+          <p><%= c.description %></p>
+          <p>Category: <%= c.category %> | Location: <%= c.location || "-" %> | Reported: <%= new Date(c.createdAt).toLocaleDateString() %></p>
+          <% if (c.assignedByName) { %><p>Assigned to: <strong><%= c.assignedByName %></strong></p><% } %>
+          <% if (c.status === 'resolved' && c.resolutionNote) { %><p>Resolution: <%= c.resolutionNote %></p><% } %>
+          <% if (c.status !== 'resolved' && staff.length > 0) { %>
+          <div class="row">
+            <select id="sel_<%= c.id %>">
+              <% staff.filter(s=>s.active).forEach(s => { %>
+                <option value="<%= s.id %>"><%= s.fullname %> (<%= s.department || 'staff' %>)</option>
+              <% }); %>
+            </select>
+            <button class="assign" data-cid="<%= c.id %>" data-sel="sel_<%= c.id %>">Assign</button>
+          </div>
+          <% } %>
+        </div>
+      <% }); %>
+      <% if (complaints.length === 0) { %><p class="card" style="color:var(--muted)">No complaints yet.</p><% } %>
+    </div>
+
+    <h3 style="margin:22px 0 4px">Change password</h3>
+    <form id="pwForm">
+      <input type="password" name="current" placeholder="Current password" required>
+      <input type="password" name="next" placeholder="New password (min 6 chars)" required>
+      <button type="submit">Change Password</button>
+    </form>
+    <div id="pwMsg" class="msg"></div>
+    <p style="margin-top:12px">Forgot your password? <a href="/forgot-password">Send a reset link to your registered email</a></p>
+
+    <div class="bar" style="display:flex;gap:10px;margin-top:16px">
+      <% if (user.role === 'super') { %><a href="/choose" style="flex:1;text-align:center;padding:12px;border:1.5px solid var(--line);border-radius:12px;text-decoration:none;font-weight:600">Switch Interface</a><% } %>
+      <a href="/logout" style="flex:1;text-align:center;padding:12px;border:1.5px solid var(--line);border-radius:12px;text-decoration:none;font-weight:600">Logout</a>
+    </div>
+  </div>
+
+<script>
+function show(id, txt, bad) { const el=document.getElementById(id); el.style.display='block';
+  el.style.color = bad ? '#a52f1a' : '#186a3b'; el.textContent = txt; }
+
+document.getElementById('staffForm').addEventListener('submit', async e => {
+  e.preventDefault(); const f=e.target;
+  const r = await fetch('/admin/staff',{method:'POST',headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({fullname:f.fullname.value,email:f.email.value,department:f.department.value,
+      specialization:f.specialization.value,password:f.password.value})});
+  const j = await r.json();
+  if (r.ok) { show('staffMsg','Staff account created. A welcome email was sent to their own address.'); f.reset(); setTimeout(()=>location.reload(),900); }
+  else show('staffMsg', j.error || 'Failed', true);
+});
+
+document.querySelectorAll('.toggle').forEach(b => b.addEventListener('click', async () => {
+  const r = await fetch('/admin/staff/'+b.dataset.id+'/toggle',{method:'POST'});
+  if (r.ok) location.reload(); else alert('Failed');
+}));
+
+document.querySelectorAll('.assign').forEach(b => b.addEventListener('click', async () => {
+  const cid=b.dataset.cid, staffId=document.getElementById(b.dataset.sel).value;
+  const r = await fetch('/admin/assign',{method:'POST',headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({complaintId:cid, staffId})});
+  if (r.ok) location.reload(); else alert((await r.json()).error || 'Failed');
+}));
+
+document.getElementById('pwForm').addEventListener('submit', async e => {
+  e.preventDefault(); const f=e.target;
+  const r = await fetch('/admin/change-password',{method:'POST',headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({current:f.current.value, next:f.next.value})});
+  const j = await r.json();
+  show('pwMsg', r.ok ? 'Password changed successfully.' : (j.error||'Failed'), !r.ok);
+  if (r.ok) f.reset();
+});
+</script>
+</body>
+</html>

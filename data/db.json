@@ -1,0 +1,40 @@
+{
+  "users": [
+    {
+      "id": "u_da158766292f7aa7",
+      "fullname": "Pranjali",
+      "email": "pranjali.24ad028@sode-edu.in",
+      "passwordHash": "$2b$10$/qzE.jj0J2qKXGSNu07.KObPtJhjY2q/K0DUM2PT3zCsB65Kwzbo6",
+      "role": "super",
+      "active": true,
+      "department": "",
+      "specialization": "",
+      "createdAt": "2026-12-07T18:01:14.254Z"
+    },
+    {
+      "id": "u_e4ba9511dfd1138e",
+      "fullname": "Nagaraj Kalathooru",
+      "email": "kalathooru.mech@side-edu.in",
+      "passwordHash": "$2b$10$J01RDxfqDTegiZzCksnP4.aBBAxt1jHDwENPKrOjc7UpyklX3ZhTq",
+      "role": "admin",
+      "active": true,
+      "department": "",
+      "specialization": "",
+      "createdAt": "2026-12-07T18:01:14.354Z"
+    },
+    {
+      "id": "u_d59d15c27dd1b466",
+      "fullname": "Dinesh Poojary",
+      "email": "dinesh.office@sode-edu.in",
+      "passwordHash": "$2b$10$3OXD/Qz/c7Y4DX87yV40cujyER5He6Wt3uFsDvk5/qhQfdBFumA0W",
+      "role": "maintenance",
+      "active": true,
+      "department": "General Maintenance",
+      "specialization": "Campus Waste & Damage",
+      "createdAt": "2026-12-07T18:01:14.446Z"
+    }
+  ],
+  "complaints": [],
+  "resets": {},
+  "seeded": true
+}

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Maintenance Staff Dashboard</title>
+  <link rel="stylesheet" href="/styles.css">
+  <style>
+    .list { margin-top:16px; display:grid; gap:12px; }
+    .card { border:1.5px solid var(--line); border-radius:14px; padding:14px 16px; background:var(--field); }
+    .card h3 { margin:0 0 6px; font-size:1.02rem; }
+    .card p { margin:4px 0; color:var(--muted); font-size:.88rem; }
+    .badge { display:inline-block; padding:2px 10px; border-radius:999px; font-size:.72rem; font-weight:600; }
+    .badge.pending{background:#fdeccf;color:#8a5a00}.badge.assigned{background:#dcebfd;color:#1d4f91}
+    .badge.resolved{background:#d8f0dd;color:#186a3b}
+    .msg { margin-top:10px; font-size:.85rem; color:#186a3b; display:none; }
+  </style>
+</head>
+<body>
+  <div class="dashboard" style="max-width:640px">
+    <h1>Maintenance Dashboard</h1>
+    <p>Signed in as <strong><%= user.fullname %></strong> — <%= user.department || 'Maintenance Staff' %><%= user.specialization ? ' · ' + user.specialization : '' %></p>
+
+    <h3 style="margin:18px 0 4px">Assigned to me</h3>
+    <div class="list">
+      <% mine.forEach(c => { %>
+        <div class="card">
+          <h3><%= c.title %> <span class="badge <%= c.status %>"><%= c.status %></span></h3>
+          <p><%= c.description %></p>
+          <p>Category: <%= c.category %> | Location: <%= c.location || "-" %> | Reported: <%= new Date(c.createdAt).toLocaleDateString() %></p>
+          <% if (c.status !== 'resolved') { %>
+          <form class="resolve" data-cid="<%= c.id %>">
+            <input type="text" name="note" placeholder="Resolution note (what was done)">
+            <button type="submit">Mark Resolved</button>
+          </form>
+          <% } else { %>
+          <p><strong>Resolved <%= new Date(c.resolvedAt).toLocaleString() %></strong> <%= c.resolutionNote ? '— '+c.resolutionNote : '' %></p>
+          <% } %>
+        </div>
+      <% }); %>
+      <% if (mine.length === 0) { %><p class="card" style="color:var(--muted)">Nothing assigned yet.</p><% } %>
+    </div>
+
+    <h3 style="margin:22px 0 4px">Unassigned complaints (may pick up)</h3>
+    <div class="list">
+      <% unassigned.filter(c=>c.status==='pending').forEach(c => { %>
+        <div class="card">
+          <h3><%= c.title %> <span class="badge pending">pending</span></h3>
+          <p><%= c.description %></p>
+          <form class="resolve" data-cid="<%= c.id %>">
+            <input type="text" name="note" placeholder="Resolution note">
+            <button type="submit">Take &amp; Resolve</button>
+          </form>
+        </div>
+      <% }); %>
+    </div>
+
+    <h3 style="margin:22px 0 4px">Change password</h3>
+    <form id="pwForm">
+      <input type="password" name="current" placeholder="Current password" required>
+      <input type="password" name="next" placeholder="New password (min 6 chars)" required>
+      <button type="submit">Change Password</button>
+    </form>
+    <div id="pwMsg" class="msg"></div>
+    <p style="margin-top:12px">Forgot your password? <a href="/forgot-password">Send a reset link to your registered email</a></p>
+
+    <div class="bar" style="display:flex;gap:10px;margin-top:16px">
+      <% if (user.role === 'super') { %><a href="/choose" style="flex:1;text-align:center;padding:12px;border:1.5px solid var(--line);border-radius:12px;text-decoration:none;font-weight:600">Switch Interface</a><% } %>
+      <a href="/logout" style="flex:1;text-align:center;padding:12px;border:1.5px solid var(--line);border-radius:12px;text-decoration:none;font-weight:600">Logout</a>
+    </div>
+  </div>
+
+<script>
+document.querySelectorAll('.resolve').forEach(f => f.addEventListener('submit', async e => {
+  e.preventDefault();
+  const r = await fetch('/maintenance/resolve',{method:'POST',headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({complaintId:f.dataset.cid, note:f.note.value})});
+  if (r.ok) location.reload(); else alert((await r.json()).error || 'Failed');
+}));
+document.getElementById('pwForm').addEventListener('submit', async e => {
+  e.preventDefault(); const f=e.target;
+  const r = await fetch('/maintenance/change-password',{method:'POST',headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({current:f.current.value, next:f.next.value})});
+  const j = await r.json(); const el=document.getElementById('pwMsg');
+  el.style.display='block'; el.style.color = r.ok ? '#186a3b' : '#a52f1a';
+  el.textContent = r.ok ? 'Password changed successfully.' : (j.error||'Failed');
+  if (r.ok) f.reset();
+});
+</script>
+</body>
+</html>

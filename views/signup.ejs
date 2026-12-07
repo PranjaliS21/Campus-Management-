@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Registration — Campus Waste &amp; Damage Management</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="container">
+    <h1>Student Sign Up</h1>
+    <p class="tagline">Open to everyone — Gmail and any valid Google account welcome.</p>
+
+    <form action="/signup" method="POST">
+      <input type="text" name="fullname" placeholder="Enter your full name" required>
+      <input type="email" name="email" placeholder="Enter your Google email" required>
+      <input type="password" name="password" placeholder="Set a password (min 6 characters)" required>
+      <button type="submit">Sign up as Student</button>
+    </form>
+
+    <p class="note">You will be registered with the <strong>STUDENT</strong> role.
+      Admin, Maintenance Staff and Super Admin accounts cannot be created from this page.</p>
+
+    <% if (message) { %><p class="error"><%= message %></p><% } %>
+
+    <p>Already have an account? <a href="/login">Login</a></p>
+  </div>
+</body>
+</html>
